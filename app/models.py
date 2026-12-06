@@ -1,0 +1,46 @@
+from enum import StrEnum
+from typing import Any
+from uuid import UUID
+
+from pydantic import BaseModel, Field
+
+
+class TaskType(StrEnum):
+    SUMMARIZE = "summarize"
+    EXTRACT = "extract"
+    CLASSIFY = "classify"
+    UNKNOWN = "unknown"
+
+
+class TaskStatus(StrEnum):
+    PENDING = "pending"
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+class TaskRequest(BaseModel):
+    instruction: str = Field(
+        min_length=1,
+        max_length=2000,
+    )
+    content: str = Field(
+        min_length=1,
+        max_length=50000,
+    )
+
+
+class TaskResponse(BaseModel):
+    task_id: UUID
+    task_type: TaskType
+    status: TaskStatus
+    handler: str | None = None
+    result: dict[str, Any] | None = None
+    execution_time_ms: float | None = None
+
+
+class CapabilitiesResponse(BaseModel):
+    supported_tasks: list[TaskType]
+
+
+class HealthResponse(BaseModel):
+    status: str
