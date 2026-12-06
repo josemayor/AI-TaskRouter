@@ -17,11 +17,12 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "pytest",
-    "httpx",
-    "ruff",
     "mypy",
+    "pytest",
+    "ruff",
+    "httpx"
 ]
+
 
 [tool.setuptools.packages.find]
 include = ["app*"]
