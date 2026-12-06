@@ -6,11 +6,9 @@ app = FastAPI(
     title="AI Task Router",
     version="0.1.0",
     description=(
-        "An intelligent API for classifying "
-        "and routing natural language tasks."
+        "An intelligent API for classifying and routing natural language tasks."
     ),
 )
 
 app.include_router(health.router)
 app.include_router(tasks.router)
-

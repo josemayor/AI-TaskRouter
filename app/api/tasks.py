@@ -33,4 +33,3 @@ async def execute_task(
         task_type=TaskType.UNKNOWN,
         status=TaskStatus.PENDING,
     )
-
