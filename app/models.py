@@ -44,3 +44,11 @@ class CapabilitiesResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
+
+
+# No queremos que el LLM devuelva texto libre que después
+# tengamos que interpretar manualmente.
+# Este modelo define el contrato de salida que esperamos del LLM.
+class IntentClassification(BaseModel):
+    task_type: TaskType
+    reasoning: str
