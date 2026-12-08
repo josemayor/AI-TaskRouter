@@ -51,6 +51,7 @@ The LLM client is initialized during application startup, shared across requests
 - Pydantic Settings
 - OpenAI SDK
 - AsyncIO
+- uv
 - Pytest
 - Ruff
 - Mypy
@@ -76,7 +77,7 @@ source .venv/bin/activate
 Install the project and development dependencies:
 
 ```bash
-pip install -e ".[dev]"
+uv sync
 ```
 
 Create the environment configuration:
@@ -100,10 +101,10 @@ http://localhost:8000/docs
 ## Testing and Code Quality
 
 ```bash
-pytest
-ruff check .
-ruff format --check .
-mypy app tests
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest
+uv run mypy app tests
 ```
 
 ## Roadmap
