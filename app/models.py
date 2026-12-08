@@ -46,6 +46,19 @@ class HealthResponse(BaseModel):
     status: str
 
 
+class RouteRequest(BaseModel):
+    instruction: str = Field(
+        min_length=1,
+        max_length=2000,
+    )
+
+
+class RouteResponse(BaseModel):
+    task_type: TaskType
+    reasoning: str
+    execution_time_ms: float = Field(ge=0)
+
+
 # No queremos que el LLM devuelva texto libre que después
 # tengamos que interpretar manualmente.
 # Este modelo define el contrato de salida que esperamos del LLM.
