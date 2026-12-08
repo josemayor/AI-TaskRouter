@@ -1,7 +1,126 @@
 # AI Task Router
 
-A lightweight AI-powered backend service designed to classify natural language tasks and route them to specialized handlers.
+A lightweight AI-powered backend service that classifies natural language tasks and is designed to route them to specialized handlers.
 
 Built with Python, FastAPI, Pydantic, and the OpenAI SDK, with support for local and cloud-based LLMs.
 
-The project is currently under development, starting with intent classification and structured outputs, with the goal of evolving into an extensible agentic architecture.
+## Features
+
+- AI-powered intent classification.
+- Structured outputs with Pydantic.
+- Asynchronous LLM communication.
+- Configurable LLM provider.
+- Dependency injection.
+- Application lifecycle management.
+- LLM error handling.
+- Automated backend tests.
+
+## Architecture
+
+The project follows a modular architecture with a clear separation of responsibilities. Each component has a specific role, making the system easier to test, maintain, and extend.
+
+```mermaid
+flowchart TD
+    A[API Client] --> B[FastAPI]
+    B --> C[Intent Classifier]
+    C --> D[LLM Service]
+    D --> E[LLM Provider]
+    E --> D
+    D --> C
+    C --> B
+```
+
+### Main Components
+
+| Component | Responsibility |
+|---|---|
+| API Layer | Handles HTTP requests and responses. |
+| Intent Classifier | Identifies the task type from user instructions. |
+| LLM Service | Manages communication with the LLM provider. |
+| Models | Defines data structures and validation rules. |
+| Configuration | Manages application settings and environment variables. |
+| Dependencies | Provides shared components to API endpoints. |
+
+The LLM client is initialized during application startup, shared across requests, and closed during shutdown.
+
+## Technology Stack
+
+- Python 3.12
+- FastAPI
+- Pydantic
+- Pydantic Settings
+- OpenAI SDK
+- AsyncIO
+- Pytest
+- Ruff
+- Mypy
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | Checks the API status. |
+| GET | `/capabilities` | Lists planned task types. |
+| POST | `/route` | Classifies a natural language instruction. |
+| POST | `/tasks` | Task execution endpoint (placeholder). |
+
+## Getting Started
+
+Create and activate a virtual environment:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+Install the project and development dependencies:
+
+```bash
+pip install -e ".[dev]"
+```
+
+Create the environment configuration:
+
+```bash
+cp .env.example .env
+```
+
+Update the `.env` file with your LLM provider settings.
+
+Start the application:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+API documentation is available at:
+
+http://localhost:8000/docs
+
+## Testing and Code Quality
+
+```bash
+pytest
+ruff check .
+ruff format --check .
+mypy app tests
+```
+
+## Roadmap
+
+- [x] Backend Foundation
+- [x] Backend Testing
+- [x] LLM Integration
+- [x] FastAPI Integration
+- [ ] AI Testing
+- [ ] Intelligent Task Routing
+- [ ] Specialized Task Handlers
+- [ ] LLM Evaluation and Observability
+- [ ] Docker and CI/CD
+- [ ] Cloud Deployment
+
+## Project Status
+
+Current version: **0.2.1**
+
+The project is under active development, with the goal of building an extensible architecture for intelligent task routing and agent-based systems.
