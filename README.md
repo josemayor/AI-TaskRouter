@@ -153,6 +153,6 @@ LLM response quality and classification accuracy will be measured in a future ve
 
 ## Project Status
 
-Current version: **0.2.1**
+Current version: **0.2.2**
 
 The project is under active development, with the goal of building an extensible architecture for intelligent task routing and agent-based systems.
