@@ -16,7 +16,6 @@ from app.exceptions import (
 from app.main import app
 from app.models import IntentClassification, TaskType
 
-
 # ¿Por qué estos tests no son asincronos?
 # Es porque TestClient proporciona una interfaz síncrona para probar
 # aplicaciones ASGI, aunque nuestros endpoints sean asíncronos.
@@ -30,9 +29,7 @@ def mock_classifier() -> Iterator[Mock]:
     classifier = Mock(spec=IntentClassifier)
     classifier.classify = AsyncMock()
 
-    app.dependency_overrides[get_classifier] = (
-        lambda: classifier
-    )
+    app.dependency_overrides[get_classifier] = lambda: classifier
 
     try:
         yield classifier
@@ -55,11 +52,9 @@ def test_route_task(
     instruction: str,
     expected_type: TaskType,
 ) -> None:
-    mock_classifier.classify.return_value = (
-        IntentClassification(
-            task_type=expected_type,
-            reasoning="Test classification",
-        )
+    mock_classifier.classify.return_value = IntentClassification(
+        task_type=expected_type,
+        reasoning="Test classification",
     )
 
     response = client.post(
@@ -75,9 +70,7 @@ def test_route_task(
     assert data["reasoning"] == "Test classification"
     assert data["execution_time_ms"] >= 0
 
-    mock_classifier.classify.assert_awaited_once_with(
-        instruction
-    )
+    mock_classifier.classify.assert_awaited_once_with(instruction)
 
 
 @pytest.mark.parametrize(

@@ -100,11 +100,42 @@ http://localhost:8000/docs
 
 ## Testing and Code Quality
 
+The project includes automated unit and integration tests.
+
+Mock and AsyncMock are used to simulate LLM responses and provider errors. FastAPI dependency overrides allow API testing without external services.
+
+The test suite covers:
+
+- API endpoints and request validation.
+- Intent classifier behavior.
+- LLM service communication.
+- Structured response handling.
+- Provider errors and timeouts.
+- LLM client cleanup.
+
+All automated tests can run without a real LLM or API key.
+
+### Run Tests
+
+```bash
+uv run pytest -v
+```
+
+### Code Coverage
+
+```bash
+uv run pytest --cov=app --cov-branch
+```
+
+### Code Quality
+
 ```bash
 uv run ruff check .
 uv run ruff format --check .
-uv run pytest
 uv run mypy app tests
+```
+
+LLM response quality and classification accuracy will be measured in a future version.
 ```
 
 ## Roadmap
@@ -113,7 +144,7 @@ uv run mypy app tests
 - [x] Backend Testing
 - [x] LLM Integration
 - [x] FastAPI Integration
-- [ ] AI Testing
+- [x] AI Testing
 - [ ] Intelligent Task Routing
 - [ ] Specialized Task Handlers
 - [ ] LLM Evaluation and Observability
