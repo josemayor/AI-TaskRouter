@@ -29,6 +29,22 @@ flowchart TD
     D --> C
     C --> B
 ```
+The project uses a modular task routing system.
+
+The Intent Classifier identifies the task type, and the Task Router selects the correct handler from a registry.
+
+Each handler follows a common interface defined with a Python Protocol. This makes it possible to add new handlers without changing the main routing logic.
+
+```mermaid
+flowchart TD
+    A[Task Request] --> B[Intent Classifier]
+    B --> C[Task Router]
+    C --> D[Handler Registry]
+    D --> E[Summarize Handler]
+    E --> F[LLM Service]
+    F --> G[LLM Provider]
+    F --> H[Structured Result]
+```
 
 ### Main Components
 
@@ -40,8 +56,12 @@ flowchart TD
 | Models | Defines data structures and validation rules. |
 | Configuration | Manages application settings and environment variables. |
 | Dependencies | Provides shared components to API endpoints. |
+| Task Router | Selects and executes the correct handler. |
+| Task Handler | Defines a common interface for all handlers. |
+| Summarize Handler | Generates text summaries using an LLM. |
 
 The LLM client is initialized during application startup, shared across requests, and closed during shutdown.
+The routing system can currently execute summarization tasks through a standalone script. Full API integration and additional handlers are planned for the next version.
 
 ## Technology Stack
 
@@ -145,7 +165,7 @@ LLM response quality and classification accuracy will be measured in a future ve
 - [x] LLM Integration
 - [x] FastAPI Integration
 - [x] AI Testing
-- [ ] Intelligent Task Routing
+- [-] Intelligent Task Routing
 - [ ] Specialized Task Handlers
 - [ ] LLM Evaluation and Observability
 - [ ] Docker and CI/CD
@@ -153,6 +173,6 @@ LLM response quality and classification accuracy will be measured in a future ve
 
 ## Project Status
 
-Current version: **0.2.2**
+Current version: **0.3.0**
 
 The project is under active development, with the goal of building an extensible architecture for intelligent task routing and agent-based systems.

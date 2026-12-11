@@ -23,7 +23,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
 
 app = FastAPI(
     title="AI Task Router",
-    version="0.2.2",
+    version="0.3.0",
     description=(
         "An intelligent API for classifying and routing natural language tasks."
     ),

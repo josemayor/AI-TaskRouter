@@ -65,3 +65,7 @@ class RouteResponse(BaseModel):
 class IntentClassification(BaseModel):
     task_type: TaskType
     reasoning: str
+
+
+class SummaryResult(BaseModel):
+    summary: str

@@ -27,3 +27,11 @@ class LLMResponseError(LLMError):
 
 class LLMProviderError(LLMError):
     """The LLM provider returned an error."""
+
+
+class TaskRoutingError(Exception):
+    """Base exception for task routing errors."""
+
+
+class UnsupportedTaskError(TaskRoutingError):
+    """No handler is available for the requested task."""
