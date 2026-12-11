@@ -156,7 +156,6 @@ uv run mypy app tests
 ```
 
 LLM response quality and classification accuracy will be measured in a future version.
-```
 
 ## Roadmap
 
@@ -165,7 +164,7 @@ LLM response quality and classification accuracy will be measured in a future ve
 - [x] LLM Integration
 - [x] FastAPI Integration
 - [x] AI Testing
-- [-] Intelligent Task Routing
+- [.] Intelligent Task Routing
 - [ ] Specialized Task Handlers
 - [ ] LLM Evaluation and Observability
 - [ ] Docker and CI/CD
