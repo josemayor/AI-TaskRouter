@@ -1,10 +1,8 @@
 from collections.abc import Mapping
 
-from pydantic import BaseModel
-
 from app.exceptions import UnsupportedTaskError
 from app.handlers.base import TaskHandler
-from app.models import TaskRequest, TaskType
+from app.models import TaskRequest, TaskResult, TaskType
 
 
 class TaskRouter:
@@ -37,7 +35,7 @@ class TaskRouter:
         self,
         task_type: TaskType,
         request: TaskRequest,
-    ) -> BaseModel:
+    ) -> TaskResult:
         handler = self.get_handler(task_type)
 
         return await handler.execute(request)

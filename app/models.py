@@ -1,5 +1,4 @@
 from enum import StrEnum
-from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -27,15 +26,6 @@ class TaskRequest(BaseModel):
         min_length=1,
         max_length=50000,
     )
-
-
-class TaskResponse(BaseModel):
-    task_id: UUID
-    task_type: TaskType
-    status: TaskStatus
-    handler: str | None = None
-    result: dict[str, Any] | None = None
-    execution_time_ms: float | None = None
 
 
 class CapabilitiesResponse(BaseModel):
@@ -69,3 +59,32 @@ class IntentClassification(BaseModel):
 
 class SummaryResult(BaseModel):
     summary: str
+
+
+class ExtractedField(BaseModel):
+    name: str
+    value: str | None
+
+
+class ExtractionResult(BaseModel):
+    fields: list[ExtractedField]
+
+
+class ClassificationResult(BaseModel):
+    category: str
+    reasoning: str
+
+
+type TaskResult = SummaryResult | ExtractionResult | ClassificationResult
+
+
+class TaskResponse(BaseModel):
+    task_id: UUID
+    task_type: TaskType
+    status: TaskStatus
+    handler: str | None = None
+    result: TaskResult | None = None
+    execution_time_ms: float | None = Field(
+        default=None,
+        ge=0,
+    )

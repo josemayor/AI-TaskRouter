@@ -1,13 +1,17 @@
 from time import perf_counter
-from uuid import uuid4
 
 from fastapi import APIRouter, HTTPException
 
-from app.dependencies import ClassifierDep
+from app.dependencies import (
+    ClassifierDep,
+    ExecutionServiceDep,
+    TaskRouterDep,
+)
 from app.exceptions import (
     LLMConnectionError,
     LLMError,
     LLMTimeoutError,
+    UnsupportedTaskError,
 )
 from app.models import (
     CapabilitiesResponse,
@@ -15,34 +19,16 @@ from app.models import (
     RouteResponse,
     TaskRequest,
     TaskResponse,
-    TaskStatus,
-    TaskType,
 )
 
 router = APIRouter(tags=["Tasks"])
 
 
-@router.get(
-    "/capabilities",
-    summary="Get supported tasks",
-    description="Returns a list of task types that the application can process",
-)
-async def get_capabilities() -> CapabilitiesResponse:
-    """Retrieve the list of supported task types.
-
-    This endpoint informs clients about the task types that the application
-    can handle, such as summarization, extraction, and classification.
-
-    Returns:
-        CapabilitiesResponse: A response model containing the supported task types.
-    """
-    return CapabilitiesResponse(
-        supported_tasks=[
-            TaskType.SUMMARIZE,
-            TaskType.EXTRACT,
-            TaskType.CLASSIFY,
-        ]
-    )
+@router.get("/capabilities")
+async def get_capabilities(
+    task_router: TaskRouterDep,
+) -> CapabilitiesResponse:
+    return CapabilitiesResponse(supported_tasks=task_router.get_supported_tasks())
 
 
 @router.post("/route")
@@ -50,46 +36,13 @@ async def route_task(
     request: RouteRequest,
     classifier: ClassifierDep,
 ) -> RouteResponse:
-    """Route an instruction to the appropriate task type.
-
-    This endpoint receives a user instruction, classifies it using the LLM
-    classifier dependency, and returns the task type along with the classifier's
-    reasoning and execution time.
-
-    Args:
-        request: The route request containing the user's instruction.
-        classifier: The classifier dependency used to categorize the instruction.
-
-    Returns:
-        RouteResponse: A response model containing the task type, reasoning,
-        and execution time in milliseconds.
-
-    Raises:
-        HTTPException: If the LLM provider times out (504), is unavailable (503),
-            or returns an error (502).
-    """
     start_time = perf_counter()
 
     try:
         classification = await classifier.classify(request.instruction)
 
-    except LLMTimeoutError as exc:
-        raise HTTPException(
-            status_code=504,
-            detail="The LLM provider timed out.",
-        ) from exc
-
-    except LLMConnectionError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail="The LLM provider is unavailable.",
-        ) from exc
-
     except LLMError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail="The LLM provider returned an error.",
-        ) from exc
+        raise llm_http_exception(exc) from exc
 
     execution_time_ms = (perf_counter() - start_time) * 1000
 
@@ -100,29 +53,40 @@ async def route_task(
     )
 
 
-@router.post(
-    "/tasks",
-    summary="Execute a task",
-    description="Execute a task based on the request type",
-)
+@router.post("/tasks")
 async def execute_task(
     request: TaskRequest,
+    execution_service: ExecutionServiceDep,
 ) -> TaskResponse:
-    """Execute a task based on the provided request.
+    try:
+        return await execution_service.execute(request)
 
-    This endpoint creates a new task with a unique ID and initial status.
-    The task type is set to UNKNOWN by default and can be updated by
-    the routing mechanism.
+    except UnsupportedTaskError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail="The requested task is not supported.",
+        ) from exc
 
-    Args:
-        request: The task request containing the user's instruction.
+    except LLMError as exc:
+        raise llm_http_exception(exc) from exc
 
-    Returns:
-        TaskResponse: A response model containing the task ID, task type,
-        and initial status (PENDING).
-    """
-    return TaskResponse(
-        task_id=uuid4(),
-        task_type=TaskType.UNKNOWN,
-        status=TaskStatus.PENDING,
+
+def llm_http_exception(
+    error: LLMError,
+) -> HTTPException:
+    if isinstance(error, LLMTimeoutError):
+        return HTTPException(
+            status_code=504,
+            detail="The LLM provider timed out.",
+        )
+
+    if isinstance(error, LLMConnectionError):
+        return HTTPException(
+            status_code=503,
+            detail="The LLM provider is unavailable.",
+        )
+
+    return HTTPException(
+        status_code=502,
+        detail="The LLM provider returned an error.",
     )

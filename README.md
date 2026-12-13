@@ -17,51 +17,62 @@ Built with Python, FastAPI, Pydantic, and the OpenAI SDK, with support for local
 
 ## Architecture
 
-The project follows a modular architecture with a clear separation of responsibilities. Each component has a specific role, making the system easier to test, maintain, and extend.
+The project uses a modular task routing system to classify and execute natural language tasks.
 
-```mermaid
-flowchart TD
-    A[API Client] --> B[FastAPI]
-    B --> C[Intent Classifier]
-    C --> D[LLM Service]
-    D --> E[LLM Provider]
-    E --> D
-    D --> C
-    C --> B
-```
-The project uses a modular task routing system.
-
-The Intent Classifier identifies the task type, and the Task Router selects the correct handler from a registry.
+The Task Execution Service coordinates the Intent Classifier and the Task Router. The router selects a specialized handler from a registry based on the detected task type.
 
 Each handler follows a common interface defined with a Python Protocol. This makes it possible to add new handlers without changing the main routing logic.
-
-```mermaid
-flowchart TD
-    A[Task Request] --> B[Intent Classifier]
-    B --> C[Task Router]
-    C --> D[Handler Registry]
-    D --> E[Summarize Handler]
-    E --> F[LLM Service]
-    F --> G[LLM Provider]
-    F --> H[Structured Result]
-```
 
 ### Main Components
 
 | Component | Responsibility |
 |---|---|
 | API Layer | Handles HTTP requests and responses. |
+| Task Execution Service | Coordinates task classification and execution. |
 | Intent Classifier | Identifies the task type from user instructions. |
-| LLM Service | Manages communication with the LLM provider. |
 | Models | Defines data structures and validation rules. |
 | Configuration | Manages application settings and environment variables. |
 | Dependencies | Provides shared components to API endpoints. |
 | Task Router | Selects and executes the correct handler. |
 | Task Handler | Defines a common interface for all handlers. |
 | Summarize Handler | Generates text summaries using an LLM. |
+| Extract Handler | Extracts structured information from text. |
+| Classify Handler | Classifies content into categories. |
+| LLM Service | Manages communication with the LLM provider. |
 
-The LLM client is initialized during application startup, shared across requests, and closed during shutdown.
-The routing system can currently execute summarization tasks through a standalone script. Full API integration and additional handlers are planned for the next version.
+## Supported Tasks
+
+- Text summarization.
+- Information extraction.
+- Content classification.
+
+All tasks return structured results validated with Pydantic.
+
+The application uses a shared asynchronous LLM client and supports configurable local and cloud-based LLM providers.
+
+## Architecture Diagram
+
+```mermaid
+flowchart TD
+    A[API Client] --> B[FastAPI]
+    B --> C[Task Execution Service]
+
+    C --> D[Intent Classifier]
+    C --> E[Task Router]
+
+    E --> F[Summarize Handler]
+    E --> G[Extract Handler]
+    E --> H[Classify Handler]
+
+    D --> I[LLM Service]
+    F --> I
+    G --> I
+    H --> I
+
+    I --> J[LLM Provider]
+```
+
+The API currently supports single-task execution. Autonomous planning and multi-agent workflows are not implemented.
 
 ## Technology Stack
 
@@ -164,14 +175,14 @@ LLM response quality and classification accuracy will be measured in a future ve
 - [x] LLM Integration
 - [x] FastAPI Integration
 - [x] AI Testing
-- [.] Intelligent Task Routing
-- [ ] Specialized Task Handlers
+- [x] Intelligent Task Routing
+- [x] Specialized Task Handlers
 - [ ] LLM Evaluation and Observability
 - [ ] Docker and CI/CD
 - [ ] Cloud Deployment
 
 ## Project Status
 
-Current version: **0.3.0**
+Current version: **0.3.1**
 
 The project is under active development, with the goal of building an extensible architecture for intelligent task routing and agent-based systems.

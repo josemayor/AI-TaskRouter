@@ -1,12 +1,10 @@
 from typing import Protocol
 
-from pydantic import BaseModel
-
-from app.models import TaskRequest
+from app.models import TaskRequest, TaskResult
 
 
 class TaskHandler(Protocol):
     async def execute(
         self,
         request: TaskRequest,
-    ) -> BaseModel: ...
+    ) -> TaskResult: ...
